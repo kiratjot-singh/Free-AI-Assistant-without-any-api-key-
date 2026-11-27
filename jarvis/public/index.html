@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS — Autonomous Personal AI Agent</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <button class="sidebar-toggle" id="sidebar-toggle" type="button" title="Collapse sidebar" aria-label="Collapse sidebar">
+                <span>‹</span>
+            </button>
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">J</span>
+                    <div class="logo-text">
+                        <span class="brand-name">JARVIS</span>
+                        <span class="brand-tag">VOICE ASSISTANT</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <button class="nav-item active" data-view="voice-view" data-tooltip="Voice assistant">
+                    <span class="nav-icon">◉</span><span class="nav-label">Voice</span>
+                </button>
+                <button class="nav-item" data-view="chat-view" data-tooltip="Chat">
+                    <span class="nav-icon">▤</span><span class="nav-label">Chat</span>
+                </button>
+                <button class="nav-item" data-view="chat-view" data-action="history" data-tooltip="History">
+                    <span class="nav-icon">↶</span><span class="nav-label">History</span>
+                </button>
+                <button class="nav-item" data-view="memories-view" data-tooltip="Memory">
+                    <span class="nav-icon">◇</span><span class="nav-label">Memory</span>
+                </button>
+                <button class="nav-item" data-view="tasks-view" data-tooltip="Tasks">
+                    <span class="nav-icon">✓</span><span class="nav-label">Tasks</span>
+                </button>
+                <button class="nav-item" data-view="schedules-view" data-tooltip="Scheduler">
+                    <span class="nav-icon">◷</span><span class="nav-label">Scheduler</span>
+                </button>
+                <button class="nav-item" data-view="integrations-view" data-tooltip="Files & Services">
+                    <span class="nav-icon">▱</span><span class="nav-label">Files</span>
+                </button>
+                <button class="nav-item" data-view="settings-view" data-tooltip="Settings">
+                    <span class="nav-icon">⚙</span><span class="nav-label">Settings</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="nav-item approval-shortcut" data-view="approvals-view" data-tooltip="Approvals">
+                    <span class="nav-icon">◎</span><span class="nav-label">Approvals</span>
+                    <span class="nav-badge danger" id="badge-approvals-count" style="display:none">0</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top App Bar -->
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <h1 class="view-title" id="current-view-title">Jarvis</h1>
+                    <span class="view-subtitle" id="current-view-subtitle">Your voice assistant</span>
+                </div>
+                <div class="top-bar-right">
+                    <div class="gemini-status-pill" id="gemini-status-pill" title="Assistant connection status">
+                        <span class="status-dot"></span><span class="status-label">Checking</span>
+                    </div>
+                    <button type="button" class="btn-icon tts-toggle active" id="tts-toggle-btn" title="Voice replies on" aria-label="Turn voice replies off">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 10v4h4l5 4V6l-5 4H4z"></path>
+                            <path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"></path>
+                        </svg>
+                    </button>
+                    <div id="quick-approval-banner" class="quick-approval-banner" style="display:none">
+                        <span class="warning-icon">⚠️</span>
+                        <span class="banner-text">Action awaits confirmation</span>
+                        <button class="btn btn-sm btn-primary" onclick="switchView('approvals-view')">Review</button>
+                    </div>
+                    <button class="btn-icon theme-toggle" id="theme-toggle-btn" title="Toggle Dark/Light Mode">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- VIEW 1: VOICE ASSISTANT -->
+            <section class="view-container active" id="voice-view">
+                <div class="voice-dashboard" id="voice-dashboard" data-state="ready">
+                    <div class="hud-radar" aria-hidden="true"></div>
+                    <div class="voice-brand">
+                        <span class="brand-mark">J</span>
+                        <div>
+                            <strong>J.A.R.V.I.S.</strong>
+                            <span>Your AI Assistant</span>
+                        </div>
+                    </div>
+
+                    <div class="voice-hud">
+                        <aside class="voice-state-list" aria-label="Assistant activity states">
+                            <div class="voice-state" data-voice-state="listening"><span class="state-glyph">◉</span><span>Listening</span><i></i></div>
+                            <div class="voice-state" data-voice-state="thinking"><span class="state-glyph">⌘</span><span>Thinking</span><i></i></div>
+                            <div class="voice-state" data-voice-state="speaking"><span class="state-glyph">♫</span><span>Speaking</span><i></i></div>
+                            <div class="voice-state" data-voice-state="executing"><span class="state-glyph">⌁</span><span>Executing</span><i></i></div>
+                        </aside>
+
+                        <div class="voice-core-area">
+                            <div class="core-title" id="assistant-status">Ready</div>
+                            <button type="button" class="voice-orb" id="voice-orb" aria-label="Start voice conversation">
+                                <span class="core-grid"></span>
+                                <span class="orb-ring ring-one"></span>
+                                <span class="orb-ring ring-two"></span>
+                                <span class="orb-ring ring-three"></span>
+                                <span class="orb-core"><span class="core-emblem"></span></span>
+                            </button>
+                            <div class="core-name">J.A.R.V.I.S.</div>
+                            <p class="orb-caption" id="orb-caption">At your service</p>
+                        </div>
+                    </div>
+
+                    <div class="voice-control-deck">
+                        <div class="voice-waveform" aria-hidden="true">
+                            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                        </div>
+                        <button type="button" class="voice-mic-button" id="voice-mic-btn" aria-label="Start listening" title="Start listening">
+                            <svg class="mic-symbol" viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="9" y="2.5" width="6" height="12" rx="3"></rect>
+                                <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M9 21.5h6"></path>
+                            </svg>
+                        </button>
+                        <p class="mic-hint">Tap the microphone to speak</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="view-container" id="chat-view">
+                <div class="chat-wrapper">
+                    <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+
+                    <div class="chat-input-area">
+                        <form class="chat-form" id="chat-form" onsubmit="handleChatSubmit(event)">
+                            <button type="button" class="btn-icon mic-btn" id="voice-input-btn" title="Voice input" aria-label="Voice input">
+                                ◉
+                            </button>
+                            <input type="text" id="chat-input" class="chat-input" placeholder="Ask Jarvis anything..." autocomplete="off" required>
+                            <button type="submit" class="send-btn" id="send-btn" aria-label="Send">↑</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 2: TASK MANAGEMENT -->
+            <section class="view-container" id="tasks-view">
+                <div class="section-toolbar">
+                    <div class="search-box">
+                        <input type="text" id="tasks-search" placeholder="Search tasks..." oninput="filterTasks()">
+                    </div>
+                    <div class="filter-pills">
+                        <button class="filter-pill active" onclick="setTaskFilter('all')">All</button>
+                        <button class="filter-pill" onclick="setTaskFilter('in_progress')">Running</button>
+                        <button class="filter-pill" onclick="setTaskFilter('waiting_approval')">Awaiting Approval</button>
+                        <button class="filter-pill" onclick="setTaskFilter('completed')">Completed</button>
+                        <button class="filter-pill" onclick="setTaskFilter('failed')">Failed</button>
+                    </div>
+                </div>
+                <div class="tasks-grid" id="tasks-list">
+                    <!-- Tasks rendered dynamically -->
+                </div>
+            </section>
+
+            <!-- VIEW 3: APPROVALS CENTER -->
+            <section class="view-container" id="approvals-view">
+                <div class="approvals-header-card">
+                    <div class="approvals-header-info">
+                        <h2>🛡️ Security & Approval Gates</h2>
+                        <p>Jarvis strictly prevents destructive system operations, messaging, and email dispatch without your explicit confirmation.</p>
+                    </div>
+                </div>
+                <div class="approvals-list" id="approvals-list">
+                    <!-- Approvals rendered dynamically -->
+                </div>
+            </section>
+
+            <!-- VIEW 4: SCHEDULES & CALENDAR -->
+            <section class="view-container" id="schedules-view">
+                <div class="split-view">
+                    <div class="split-column">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>⏰ Persistent Scheduled Tasks</h3>
+                                <button class="btn btn-sm btn-primary" onclick="openCreateScheduleModal()">+ New Schedule</button>
+                            </div>
+                            <div class="schedules-list" id="schedules-list">
+                                <!-- Schedules rendered dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="split-column">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>📅 Calendar Events & Reminders</h3>
+                                <button class="btn btn-sm btn-secondary" onclick="openCreateReminderModal()">+ Reminder</button>
+                            </div>
+                            <div class="reminders-list" id="reminders-list">
+                                <!-- Reminders rendered dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 5: MEMORY & CONTACTS -->
+            <section class="view-container" id="memories-view">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🧠 Long-Term Semantic Memory & Contacts</h3>
+                        <button class="btn btn-sm btn-primary" onclick="openAddMemoryModal()">+ Add Fact / Contact</button>
+                    </div>
+                    <p class="card-desc">Information stored here is automatically recalled by Jarvis to resolve names, phone numbers, and user preferences.</p>
+                    <div class="memories-grid" id="memories-grid">
+                        <!-- Memories rendered dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 6: INTEGRATIONS HUB -->
+            <section class="view-container" id="integrations-view">
+                <div class="integrations-grid" id="integrations-grid">
+                    <!-- Integration cards rendered dynamically -->
+                </div>
+            </section>
+
+            <!-- VIEW 7: AUDIT & ACTIVITY -->
+            <section class="view-container" id="activity-view">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📜 Security Audit & Activity Log</h3>
+                        <button class="btn btn-sm btn-secondary" onclick="loadActivityLogs()">Refresh</button>
+                    </div>
+                    <div class="activity-table-wrapper">
+                        <table class="activity-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Event</th>
+                                    <th>Level</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activity-tbody">
+                                <!-- Activity rows rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 8: SETTINGS -->
+            <section class="view-container" id="settings-view">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>⚙️ Agent Configuration</h3>
+                    </div>
+                    <form class="settings-form" id="settings-form" onsubmit="saveSettings(event)">
+                        <div class="form-group">
+                            <label>Gemini Local Endpoint URL</label>
+                            <input type="text" id="setting-gemini-url" class="form-control" value="http://localhost:5000/chat" required>
+                            <span class="form-hint">Existing Node.js Playwright bridge. Do not run another server on port 5000.</span>
+                        </div>
+                        <div class="form-group">
+                            <label>Agent Execution Port</label>
+                            <input type="text" class="form-control" value="5001" disabled>
+                            <span class="form-hint">Jarvis dashboard runs on port 5001 to prevent conflicts.</span>
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="setting-require-approval-msg" checked>
+                                <span>Require approval before sending WhatsApp messages</span>
+                            </label>
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="setting-require-approval-email" checked>
+                                <span>Require approval before sending emails</span>
+                            </label>
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="setting-require-approval-file" checked>
+                                <span>Require approval for destructive file operations (delete, overwrite)</span>
+                            </label>
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="setting-tts-enabled">
+                                <span>Enable Text-To-Speech (TTS) Voice Responses</span>
+                            </label>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Save Settings</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Task Detail Modal -->
+    <div class="modal-backdrop" id="task-modal" style="display:none">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-task-title">Task Details</h3>
+                <button class="btn-close" onclick="closeModal('task-modal')">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-task-body">
+                <!-- Task details and steps rendered dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Schedule Modal -->
+    <div class="modal-backdrop" id="schedule-modal" style="display:none">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Schedule Future Task</h3>
+                <button class="btn-close" onclick="closeModal('schedule-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="schedule-form" onsubmit="handleCreateSchedule(event)">
+                    <div class="form-group">
+                        <label>Task Title</label>
+                        <input type="text" id="sched-title" class="form-control" placeholder="e.g. WhatsApp Rahul" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Prompt / Instruction</label>
+                        <textarea id="sched-prompt" class="form-control" rows="3" placeholder="e.g. Send Rahul a WhatsApp message saying I will arrive late." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Execution Date & Time</label>
+                        <input type="datetime-local" id="sched-time" class="form-control" required>
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="sched-recurring">
+                            <span>Repeat Daily</span>
+                        </label>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('schedule-modal')">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Schedule</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Memory Modal -->
+    <div class="modal-backdrop" id="memory-modal" style="display:none">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Add Long-Term Memory</h3>
+                <button class="btn-close" onclick="closeModal('memory-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="memory-form" onsubmit="handleSaveMemory(event)">
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="mem-category" class="form-control">
+                            <option value="contacts">Contact (Name, Phone, Email)</option>
+                            <option value="preferences">User Preference</option>
+                            <option value="facts">Fact / System Note</option>
+                            <option value="general">General</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Identifier Key</label>
+                        <input type="text" id="mem-key" class="form-control" placeholder="e.g. contact_rahul, favorite_editor" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Value / Information</label>
+                        <textarea id="mem-val" class="form-control" rows="3" placeholder="e.g. +91 98765 43210 or Visual Studio Code" required></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('memory-modal')">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save to Memory</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Connect Integration Modal -->
+    <div class="modal-backdrop" id="integration-modal" style="display:none">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="integration-modal-title">Connect Integration</h3>
+                <button class="btn-close" onclick="closeModal('integration-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="integration-form" onsubmit="handleSaveIntegrationConnection(event)">
+                    <input type="hidden" id="integ-modal-id">
+                    <div id="integration-modal-fields">
+                        <!-- Dynamic fields inserted by app.js based on integration type -->
+                    </div>
+                    <div class="form-actions" style="margin-top:20px; display:flex; justify-content:space-between;">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('integration-modal')">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="integ-submit-btn">Save & Connect</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

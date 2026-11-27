@@ -1,0 +1,29 @@
+{
+  "name": "jarvis-agent",
+  "version": "1.0.0",
+  "description": "Jarvis - Autonomous Personal AI Agent powered by Local Gemini Endpoint",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node tests/test-runner.js"
+  },
+  "keywords": [
+    "ai-agent",
+    "gemini",
+    "jarvis",
+    "automation",
+    "playwright",
+    "personal-assistant"
+  ],
+  "author": "Kiratjot Singh",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "nodemailer": "^6.9.15",
+    "playwright": "^1.49.0",
+    "ws": "^8.18.0"
+  }
+}
