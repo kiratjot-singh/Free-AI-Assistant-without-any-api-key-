@@ -2,11 +2,11 @@
 
 This workspace contains two integrated systems:
 
-1. **Existing Gemini Endpoint (`server.js`)**:
+1. **Gemini Endpoint (`server.js`)**:
    - Port: `5000`
    - Endpoint: `http://localhost:5000/chat`
    - Playwright + Chrome Remote Debugging (port 9233) bridge to your logged-in Google Gemini session.
-   - *Untouched and preserved exactly as created.*
+   
 
 2. **Jarvis Personal AI Agent (`jarvis/`)**:
    - Port: `5001`
